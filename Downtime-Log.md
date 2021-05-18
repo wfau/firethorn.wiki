@@ -7,5 +7,5 @@ The symptom of the downtime is consistent, in that the VM no longer accepts inco
 
 * 29/04/2021
 * 18/05/2021
-* * All Nodes on trop02 had a paused status. Destroy / Start did not recover any of them this time. Had to recreate
+* * All Nodes (FT, Proxy & Healthchecker) on trop02 had a paused status. Destroy / Start did not recover any of them this time. Had to recreate
 
