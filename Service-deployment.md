@@ -3,7 +3,7 @@ The configuration for these machines comes from the  _heliodines_ private `git` 
 
 ## Physical machines
 
-The physical hyper-visor machine `trop01` has two physical network interfaces named `br0` and `br1`.
+The physical `trop01` hyper-visor machine has two physical network interfaces, `br0` and `br1`.
 
 ```
 #[user@trop02]
@@ -68,13 +68,13 @@ The source configuration for these interfaces comes from the _heliodines_ privat
             bridge_maxwait 0
 ```
 
-Both of these interfaces are configured as bridges with static IP addresses, allowing them to be used as routes to access other hosts on the other networks.
+Both of these interfaces are configured as bridges with static IP addresses, allowing them to be used as routes to access hosts on other networks.
 
-Interface `br0` is allocated an external public IP address, `129.215.175.97`, on the `129.215.175.0` network, providing access to/from the public internet.
+The `br0` interface is allocated an external public IP address, `129.215.175.97`, on the `129.215.175.0/24` address range, providing access to/from the public internet.
 
-Interface `br1` is allocated an internal IP address, `192.168.137.233`, on the `192.168.137.0` network, providing access to the SQLServer databases.
+The `br1` interface is allocated an internal IP address, `192.168.137.233`, on the `192.168.137.0/24` network, providing access to the SQLServer databases inside ROE.
 
-Each of these interfaces also has a corresponding internal port that inherits the MAC address and IP address of the bridge, creating an internal interface that the OS on the physical hyper-visor machine itself can use.
+Each of these interfaces also has a corresponding port that inherits the MAC address and IP address of the bridge, creating an internal interface that the OS on the physical hyper-visor machine can use.
 
 ```
 #[user@trop02]
@@ -90,7 +90,7 @@ Each of these interfaces also has a corresponding internal port that inherits th
 
 ## Virtual networks
 
-The physical host contains two virtual networks provided by the `libvirt` system.
+The physical `trop01` hyper-visor machine is running two virtual networks created by the `libvirt` system.
 
 ```
 #[user@trop02]
@@ -116,7 +116,7 @@ The source configuration for these virtual networks comes from the _heliodines_ 
         default.xml
 ```
 
-The `bridged` network is configured as a forwarding bridge connected to the `br0` external interface.
+The `bridged` network is configured as a forwarding bridge connected to the external `br0` interface.
 
 ```
 #[user@trop02]
@@ -131,9 +131,9 @@ The `bridged` network is configured as a forwarding bridge connected to the `br0
         </network>
 ```
 
-This configuration means any virtual machines connected to this network is effectively connected to the external `br0` bridge interface on the ROE machine room VLAN. This means that the virtual machine can use this interface for outbound access the external public internet, and, if the virtual machine is given a public IP address, it can be reached by inbound traffic from the public internet.
+This configuration means any virtual machines connected to the `bridged` network is effectively connected to the external `br0` bridge interface on the ROE machine room VLAN. This means that the virtual machine can use this interface for outbound access the to external public internet, and, if the virtual machine is given a public IP address within the `129.215.175.0/24` range, then it can also be reached by inbound traffic from the public internet.
 
-The `default` network is configured as a standard `libvirt` NAT network with settings for 8 virtual machines.
+The `default` network is configured as a standard `libvirt` NAT network with slots for 8 virtual machines.
 
 ```
 #[user@trop02]
@@ -166,7 +166,7 @@ The `default` network is configured as a standard `libvirt` NAT network with set
         </network>
 ```
 
-The MAC addresses and IP addresses for the NAT network on each of the hyper-visor machines, `trop01` to trop04`, are allocated within specific ranges.
+The MAC addresses and IP addresses for the NAT network on each of the hyper-visor machines, `trop01` to `trop04`, are allocated within specific ranges.
 
 ```
 +-------------+---------------------+--------------------+
@@ -179,8 +179,7 @@ The MAC addresses and IP addresses for the NAT network on each of the hyper-viso
 +-------------+---------------------+--------------------+
 ```
 
-This pattern makes it easier to identify which physical hyper-visor a virtual machine belongs to given an IP or MAC address from a network snoop trace. 
-
+This pattern makes it easier to identify which physical hyper-visor an IP or MAC address from a network trace belongs to.
 
 ## Virtual machines
 
