@@ -304,7 +304,7 @@ It doesn't look like they have been updated since then.
 #### Network interfaces
 _Acilamwen_ should have one network connection to the `default` NAT network, and one connection to the public internet, using a connection to the `br0` external interface on the physical hyper-visor via the `bridged` virtual network.
 
-The last set of notes I have for Acilamwen are from February 2021, [20210208-01-float-deploy.txt](https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20210208-01-float-deploy.txt), describing the process for adding a floating point IP address to the VM following a reboot of the host hyper-visor.
+The last set of notes I have on configuring the network on Acilamwen are from February 2021, [20210208-01-float-deploy.txt](https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20210208-01-float-deploy.txt), describing the process for adding a floating point IP address to the VM following a reboot of the host hyper-visor.
 
 #### Docker containers
 
