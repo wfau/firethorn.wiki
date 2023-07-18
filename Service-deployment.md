@@ -2,6 +2,7 @@
 The configuration for these machines comes from the  _heliodines_ private `git` repository, a copy of which is installed at `/var/local/projects/heliodines/git`.
 
 ## Physical machines
+### Physical networks
 
 The physical `trop01` hyper-visor machine has two physical network interfaces, `br0` and `br1`.
 
@@ -88,7 +89,7 @@ Each of these interfaces also has a corresponding port that inherits the MAC add
                 ....
 ```
 
-## Virtual networks
+### Virtual networks
 
 The physical `trop01` hyper-visor machine is running two virtual networks created by the `libvirt` system.
 
@@ -182,6 +183,101 @@ The MAC addresses and IP addresses for the NAT network on each of the hyper-viso
 This pattern makes it easier to identify which physical hyper-visor an IP or MAC address from a network trace belongs to.
 
 ## Virtual machines
+
+There are 5 virtual machines running on `trop02`.
+
+```
+#[user@trop02]
+
+    virsh \
+        --connect 'qemu:///system' \
+        list
+
+         Id    Name                           State
+        ----------------------------------------------------
+         2     Acilamwen                      running
+         3     Lothigometh                    running
+         4     Ulov                           running
+         5     Eterathiel                     running
+         6     Ibalehar                       running
+```
+
+Two of them, Acilamwen and Eterathiel, are running services for the TAP services the rest do not have any active containers.
+
+Acilamwen is running the front-end Apache HTTP proxy in a container.
+
+```
+#[user@trop02]
+
+    ssh Acilamwen \
+        '
+        hostname
+        date
+        docker ps
+        '
+
+        Acilamwen
+        Tue 18 Jul 16:11:48 BST 2023
+        CONTAINER ID        IMAGE                     COMMAND                  CREATED             STATUS              PORTS                NAMES
+        9683ea05bb04        firethorn/apache:latest   "/usr/local/bin/http…"   2 years ago         Up 4 weeks          0.0.0.0:80->80/tcp   apache
+
+```
+
+Eterathiel is running the back-end components that make uop the Firethorn weservice.
+
+```
+#[user@trop02]
+
+    ssh Eterathiel \
+        '
+        hostname
+        date
+        docker ps
+        '
+
+        Eterathiel
+        Tue 18 Jul 16:12:56 BST 2023
+        CONTAINER ID        IMAGE                           COMMAND                  CREATED             STATUS                PORTS               NAMES
+        a9775b40354e        firethorn/ogsadai:2.1.36        "/bin/sh -c '/var/lo…"   5 days ago          Up 5 days (healthy)   8080/tcp            ft_jarmila.1.4yzmmuh6jfiqvw4tmslylzox8
+        aca731144335        firethorn/firethorn:2.1.36      "/bin/sh -c '/var/lo…"   5 days ago          Up 5 days (healthy)   8080/tcp            ft_gillian.1.14o28ydavjbctxh8sirh1yp1i
+        6216fd3ef158        firethorn/firethorn-py:2.1.36   "python3"                4 weeks ago         Up 4 weeks                                ft_firethorn-py.1.rxfuqi2evdpkeeixz6khdhvin
+        97980c766d5d        firethorn/postgres:2.1.36       "docker-entrypoint.s…"   4 weeks ago         Up 4 weeks            5432/tcp            ft_carolina.1.zx12opk1k05luhlbkza0pa37l
+        a562c255b7de        firethorn/postgres:2.1.36       "docker-entrypoint.s…"   4 weeks ago         Up 4 weeks            5432/tcp            ft_bethany.1.sibtonwiibkdc7v08fpazjrt7
+
+```
+
+### OS and software
+
+The virtual machines are configured to be a minimal Linux install needed to be a Docker host, plus some system administration tools to help with debugging network issues. They are running an old version of Fedora 28, last updated in 2018 when the DockerCE package was installed.
+
+```
+#[user@trop02]
+
+    ssh Acilamwen \
+        '
+        hostname
+        date
+        cat /etc/redhat-release
+        echo
+        sudo yum history
+        '
+
+        Acilamwen
+        Tue 18 Jul 16:20:48 BST 2023
+        Fedora release 28 (Twenty Eight)
+
+        ID     | Command line             | Date and time    | Action(s)      | Altered
+        -------------------------------------------------------------------------------
+             2 | -y install docker-ce     | 2018-10-16 13:41 | Install        |    3 EE
+             1 |                          | 2018-10-16 13:37 | Install        |  435 EE
+
+```
+
+### Network interfaces
+
+
+#### Internal networks
+#### External networks
 
 
 ## TAP services
