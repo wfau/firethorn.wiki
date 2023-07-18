@@ -248,10 +248,7 @@ _Eterathiel_ is running the back-end components that make up the Firethorn webse
 
 ### OS and software
 
-The virtual machines are configured to be a minimal Linux install needed to be a Docker host, plus some system administration tools to help with debugging network issues. The last set of notes I have that cover creating a new VM image are from October 2018, which match the `qcow2` backing file used for _Acilamwen_.
-
-See [[20181016-02-update-vmimage.txt](https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20181016-02-update-vmimage.txt)]
-
+The virtual machines are configured to be a minimal Linux install needed to be a Docker host, plus some system administration tools to help with debugging network issues. The last set of notes I have that cover creating a new VM image are from October 2018, [[20181016-02-update-vmimage.txt](https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20181016-02-update-vmimage.txt)], which matches the `qcow2` backing file for _Acilamwen_.
 ```
 #[user@trop02]
 
