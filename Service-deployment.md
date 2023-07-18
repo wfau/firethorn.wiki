@@ -223,7 +223,7 @@ Acilamwen is running the front-end Apache HTTP proxy in a container.
 
 ```
 
-Eterathiel is running the back-end components that make uop the Firethorn weservice.
+Eterathiel is running the back-end components that make up the Firethorn webservice.
 
 ```
 #[user@trop02]
@@ -248,7 +248,36 @@ Eterathiel is running the back-end components that make uop the Firethorn weserv
 
 ### OS and software
 
-The virtual machines are configured to be a minimal Linux install needed to be a Docker host, plus some system administration tools to help with debugging network issues. They are running an old version of Fedora 28, last updated in 2018 when the DockerCE package was installed.
+The virtual machines are configured to be a minimal Linux install needed to be a Docker host, plus some system administration tools to help with debugging network issues. The last set of notes I have that cover creating a new VM image are from October 2018, which match the `qcow2` backing file used for _Acilamwen_.
+
+See [https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20181016-02-update-vmimage.txt]
+
+```
+#[user@trop02]
+
+    virsh \
+        --connect 'qemu:///system' \
+        dumpxml \
+            'Acilamwen' \
+    | xmllint \
+        --xpath '//disk[@device="disk"]' \
+        -
+
+    <disk type="file" device="disk">
+      <driver name="qemu" type="qcow2"/>
+      <source file="/libvirt/storage/live/Acilamwen.qcow"/>
+      <backingStore type="file" index="1">
+        <format type="qcow2"/>
+        <source file="/var/lib/libvirt/images/base/fedora-28-32G-docker-base-20181016.qcow"/>
+        <backingStore/>
+      </backingStore>
+      <target dev="vda" bus="virtio"/>
+      <alias name="virtio-disk0"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x04" function="0x0"/>
+    </disk>
+```
+
+It doesn't look like they have been updated since then.
 
 ```
 #[user@trop02]
@@ -273,11 +302,14 @@ The virtual machines are configured to be a minimal Linux install needed to be a
 
 ```
 
-### Network interfaces
 
+### _Acilamwen_
+#### Network interfaces
+#### Docker containers
 
-#### Internal networks
-#### External networks
+### _Eterathiel_
+#### Network interfaces
+#### Docker containers
 
 
 ## TAP services
