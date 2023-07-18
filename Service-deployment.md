@@ -202,9 +202,9 @@ There are 5 virtual machines running on `trop02`.
          6     Ibalehar                       running
 ```
 
-Two of them, Acilamwen and Eterathiel, are running services for the TAP services the rest do not have any active containers.
+Two of them, _Acilamwen_ and _Eterathiel_, are running services for the TAP services the rest do not have any active containers.
 
-Acilamwen is running the front-end Apache HTTP proxy in a container.
+_Acilamwen_ is running the front-end Apache HTTP proxy in a container.
 
 ```
 #[user@trop02]
@@ -223,7 +223,7 @@ Acilamwen is running the front-end Apache HTTP proxy in a container.
 
 ```
 
-Eterathiel is running the back-end components that make up the Firethorn webservice.
+_Eterathiel_ is running the back-end components that make up the Firethorn webservice.
 
 ```
 #[user@trop02]
@@ -250,7 +250,7 @@ Eterathiel is running the back-end components that make up the Firethorn webserv
 
 The virtual machines are configured to be a minimal Linux install needed to be a Docker host, plus some system administration tools to help with debugging network issues. The last set of notes I have that cover creating a new VM image are from October 2018, which match the `qcow2` backing file used for _Acilamwen_.
 
-See [https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20181016-02-update-vmimage.txt]
+See [[20181016-02-update-vmimage.txt](https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20181016-02-update-vmimage.txt)]
 
 ```
 #[user@trop02]
@@ -305,6 +305,8 @@ It doesn't look like they have been updated since then.
 
 ### _Acilamwen_
 #### Network interfaces
+_Acilamwen_ should have 
+
 #### Docker containers
 
 ### _Eterathiel_
@@ -312,5 +314,4 @@ It doesn't look like they have been updated since then.
 #### Docker containers
 
 
-## TAP services
 
