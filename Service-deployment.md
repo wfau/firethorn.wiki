@@ -248,7 +248,7 @@ _Eterathiel_ is running the back-end components that make up the Firethorn webse
 
 ### OS and software
 
-The virtual machines are configured to be a minimal Linux install needed to be a Docker host, plus some system administration tools to help with debugging network issues. The last set of notes I have that cover creating a new VM image are from October 2018, [[20181016-02-update-vmimage.txt](https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20181016-02-update-vmimage.txt)], which matches the `qcow2` backing file for _Acilamwen_.
+The virtual machines are configured to be a minimal Linux install needed to be a Docker host, plus some system administration tools to help with debugging network issues. The last set of notes I have that cover creating a new VM image are from October 2018, [20181016-02-update-vmimage.txt](https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20181016-02-update-vmimage.txt), which matches the `qcow2` backing file for _Acilamwen_.
 ```
 #[user@trop02]
 
@@ -302,7 +302,9 @@ It doesn't look like they have been updated since then.
 
 ### _Acilamwen_
 #### Network interfaces
-_Acilamwen_ should have 
+_Acilamwen_ should have one network connection to the `default` NAT network, and one connection to the public internet, using a connection to the `br0` external interface on the physical hyper-visor via the `bridged` virtual network.
+
+The last set of notes I have for Acilamwen are from February 2021, [20210208-01-float-deploy.txt](https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20210208-01-float-deploy.txt), describing the process for adding a floating point IP address to the VM following a reboot of the host hyper-visor.
 
 #### Docker containers
 
