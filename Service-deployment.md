@@ -490,7 +490,8 @@ The base OS inside the container is the same vintage as the virtual machine imag
 #[Stevedore@Acilamwen]
 
     docker exec \
-        -it \
+        --tty \
+        --interactive \
         apache \
             cat /etc/redhat-release
 
