@@ -433,7 +433,7 @@ If we assume that `vnet1` on the outside is connected to is `ens5` on the inside
 
 ```
 
-Plus the 3 additional `vnet` interfaces appearing on the host hyper-visor, `vnet2`, `vnet3`, and `vnet4`, again with the same MAC address.
+Plus the 3 additional `vnet` interfaces appearing on the host hyper-visor, `vnet2`, `vnet3`, and `vnet4`, again with the same MAC address as the first interface `vnet1`.
 ```
 #[user@trop02]
 
@@ -484,7 +484,7 @@ _Acilamwen_ is running a single Docker container, containing an instance of Apac
 
 The dockerfile for creating the Apache proxy container is in the Firethorn source code. See [dockerfile](https://github.com/wfau/firethorn/blob/main/docker/apache/Dockerfile).
 
-The base OS inside the container is the same vintage as the virtual machine images, Fedora 28, last updated when the containers were built in 2019. 
+The base OS inside the container is the same vintage as the virtual machine images, last updated when the containers were built in 2019. 
 
 ```
 #[Stevedore@Acilamwen]
