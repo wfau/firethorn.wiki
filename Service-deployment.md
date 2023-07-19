@@ -526,8 +526,15 @@ _Eterathiel_ is running the back-end components that make up the Firethorn webse
 
 Network interfaces on _Eterathiel_ ....
 
+I think this is all OK, one connection to the default NAT network and a bridged connection to the internal SQLServer network.
+
 #### Docker containers
 
 Docker containers on _Eterathiel_ ....
+
+This is broken. We have multiple copies of the same containers all active at the same time.
+I think this could be caused by the addition of Docker Swarm to restart unresponsive containers, but misconfigured to create multiple instances.
+
+Needs more detail to explain.
 
 
