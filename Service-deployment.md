@@ -3,8 +3,7 @@ The configuration for these machines comes from the  _heliodines_ private `git` 
 
 ## Physical machines
 ### Physical networks
-
-The physical `trop01` hyper-visor machine has two physical network interfaces, `br0` and `br1`.
+The physical `trop02` hyper-visor machine has two physical network interfaces, `br0` and `br1`.
 
 ```
 #[user@trop02]
@@ -90,8 +89,7 @@ Each of these interfaces also has a corresponding port that inherits the MAC add
 ```
 
 ### Virtual networks
-
-The physical `trop01` hyper-visor machine is running two virtual networks created by the `libvirt` system.
+The physical `trop02` hyper-visor machine is running two virtual networks created by the `libvirt` system.
 
 ```
 #[user@trop02]
@@ -117,6 +115,7 @@ The source configuration for these virtual networks comes from the _heliodines_ 
         default.xml
 ```
 
+#### Bridged network
 The `bridged` network is configured as a forwarding bridge connected to the external `br0` interface.
 
 ```
@@ -134,6 +133,7 @@ The `bridged` network is configured as a forwarding bridge connected to the exte
 
 This configuration means any virtual machines connected to the `bridged` network is effectively connected to the external `br0` bridge interface on the ROE machine room VLAN. This means that the virtual machine can use this interface for outbound access the to external public internet, and, if the virtual machine is given a public IP address within the `129.215.175.0/24` range, then it can also be reached by inbound traffic from the public internet.
 
+#### Default (NAT) network
 The `default` network is configured as a standard `libvirt` NAT network with slots for 8 virtual machines.
 
 ```
@@ -180,11 +180,21 @@ The MAC addresses and IP addresses for the NAT network on each of the hyper-viso
 +-------------+---------------------+--------------------+
 ```
 
+In addition, the MAC addresses `52:54:00:00:01:00` to `52:54:00:00:01:03` are used to represent the four floating public IP addresses assigned to our project.  
+```
++--------+-----------------+-------------------+
+| float1 | 129.215.175.100 | 52:54:00:00:01:00 |
+| float2 | 129.215.175.101 | 52:54:00:00:01:01 |
+| float3 | 129.215.175.102 | 52:54:00:00:01:02 |
+| float4 | 129.215.175.103 | 52:54:00:00:01:03 |
++--------+-----------------+-------------------+
+```
+
 This pattern makes it easier to identify which physical hyper-visor an IP or MAC address from a network trace belongs to.
 
 ## Virtual machines
 
-There are 5 virtual machines running on `trop02`.
+There are 5 virtual machines running on `trop02`. Two of them, _Acilamwen_ and _Eterathiel_, are running services for the TAP services the rest do not have any active containers.
 
 ```
 #[user@trop02]
@@ -202,52 +212,7 @@ There are 5 virtual machines running on `trop02`.
          6     Ibalehar                       running
 ```
 
-Two of them, _Acilamwen_ and _Eterathiel_, are running services for the TAP services the rest do not have any active containers.
-
-_Acilamwen_ is running the front-end Apache HTTP proxy in a container.
-
-```
-#[user@trop02]
-
-    ssh Acilamwen \
-        '
-        hostname
-        date
-        docker ps
-        '
-
-        Acilamwen
-        Tue 18 Jul 16:11:48 BST 2023
-        CONTAINER ID        IMAGE                     COMMAND                  CREATED             STATUS              PORTS                NAMES
-        9683ea05bb04        firethorn/apache:latest   "/usr/local/bin/http…"   2 years ago         Up 4 weeks          0.0.0.0:80->80/tcp   apache
-
-```
-
-_Eterathiel_ is running the back-end components that make up the Firethorn webservice.
-
-```
-#[user@trop02]
-
-    ssh Eterathiel \
-        '
-        hostname
-        date
-        docker ps
-        '
-
-        Eterathiel
-        Tue 18 Jul 16:12:56 BST 2023
-        CONTAINER ID        IMAGE                           COMMAND                  CREATED             STATUS                PORTS               NAMES
-        a9775b40354e        firethorn/ogsadai:2.1.36        "/bin/sh -c '/var/lo…"   5 days ago          Up 5 days (healthy)   8080/tcp            ft_jarmila.1.4yzmmuh6jfiqvw4tmslylzox8
-        aca731144335        firethorn/firethorn:2.1.36      "/bin/sh -c '/var/lo…"   5 days ago          Up 5 days (healthy)   8080/tcp            ft_gillian.1.14o28ydavjbctxh8sirh1yp1i
-        6216fd3ef158        firethorn/firethorn-py:2.1.36   "python3"                4 weeks ago         Up 4 weeks                                ft_firethorn-py.1.rxfuqi2evdpkeeixz6khdhvin
-        97980c766d5d        firethorn/postgres:2.1.36       "docker-entrypoint.s…"   4 weeks ago         Up 4 weeks            5432/tcp            ft_carolina.1.zx12opk1k05luhlbkza0pa37l
-        a562c255b7de        firethorn/postgres:2.1.36       "docker-entrypoint.s…"   4 weeks ago         Up 4 weeks            5432/tcp            ft_bethany.1.sibtonwiibkdc7v08fpazjrt7
-
-```
-
 ### OS and software
-
 The virtual machines are configured to be a minimal Linux install needed to be a Docker host, plus some system administration tools to help with debugging network issues. The last set of notes I have that cover creating a new VM image are from October 2018, [20181016-02-update-vmimage.txt](https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20181016-02-update-vmimage.txt), which matches the `qcow2` backing file for _Acilamwen_.
 ```
 #[user@trop02]
@@ -299,16 +264,239 @@ It doesn't look like they have been updated since then.
 
 ```
 
-
 ### _Acilamwen_
+_Acilamwen_ is running the front-end Apache HTTP proxy in a container.
+
+```
+#[user@trop02]
+
+    ssh Acilamwen \
+        '
+        hostname
+        date
+        docker ps
+        '
+
+        Acilamwen
+        Tue 18 Jul 16:11:48 BST 2023
+        CONTAINER ID        IMAGE                     COMMAND                  CREATED             STATUS              PORTS                NAMES
+        9683ea05bb04        firethorn/apache:latest   "/usr/local/bin/http…"   2 years ago         Up 4 weeks          0.0.0.0:80->80/tcp   apache
+
+```
+
 #### Network interfaces
 _Acilamwen_ should have one network connection to the `default` NAT network, and one connection to the public internet, using a connection to the `br0` external interface on the physical hyper-visor via the `bridged` virtual network.
 
 The last set of notes I have on configuring the network on Acilamwen are from February 2021, [20210208-01-float-deploy.txt](https://github.com/wfau/firethorn/blob/main/doc/notes/zrq/20210208-01-float-deploy.txt), describing the process for adding a floating point IP address to the VM following a reboot of the host hyper-visor.
 
+The process of assigning one of the `129.215.175.000/24` floating point IP addresses to _Acilamwen_ involves logging in to the virtual machine and adding a new network interface to the inside by creating the corresponding `ifcfg-*` file with the static IP address, `129.215.175.100` and corresponding MAC address, `52:54:00:00:00:01`.
+
+```
+#[Stevedore@Acilamwen]
+
+    sudo -s
+
+    cat > /etc/sysconfig/network-scripts/ifcfg-ens5 << EOF
+
+    NAME=ens5
+    DEVICE=ens5
+    ONBOOT=yes
+    TYPE=Ethernet
+    BOOTPROTO=static
+    IPV4INIT=yes
+    IPV6INIT=yes
+    HWADDR=52:54:00:00:00:01
+    NETWORK=129.215.175.0
+    NETMASK=255.255.255.0
+    GATEWAY=129.215.175.126
+    IPADDR=129.215.175.100
+
+    EOF
+
+```
+
+And then adding a corresponding interface with the same same MAC address to the outside of the virtual machine using the `virsh` command on the physical hyper-visor. 
+
+```
+#[user@trop02]
+
+    virsh \
+        --connect 'qemu:///system' \
+        attach-interface \
+            'Acilamwen' \
+            'network' \
+            'bridged' \
+            --model 'virtio' \
+            --mac '52:54:00:00:01:00' \
+            --live \
+            --config
+```
+
+This links the internal network interface inside the virtual machine to the `bridged` virtual network, which is linked directly to the `br0` interface on the physical hyper-visor, making it reachable from the public internet using the `129.215.175.100` floating IP address.
+
+However, the current configuration for _Acilamwen_ doesn't match the original configuration described above.
+
+The network interface on the inside of the virtual machine has the IP address for `float01`, `129.215.175.100`, but the MAC address for `float02`, `52:54:00:00:01:01`.
+
+```
+#[Stevedore@Acilamwen]
+
+    cat /etc/sysconfig/network-scripts/ifcfg-ens5
+
+        NAME=ens5
+        DEVICE=ens5
+        ONBOOT=yes
+        TYPE=Ethernet
+        BOOTPROTO=static
+        IPV4INIT=yes
+        IPV6INIT=yes
+        HWADDR=52:54:00:00:01:01
+        NETWORK=129.215.175.0
+        NETMASK=255.255.255.0
+        GATEWAY=129.215.175.126
+        IPADDR=129.215.175.100
+
+```
+
+The virtual machine also appears to have 4 copies of the external interface linking the internal interface to the `bridged` network, `vnet1`, `vnet2`, `vnet3`, and `vnet4`, all using the same MAC address.
+ 
+```
+#[user@trop02]
+
+    virsh \
+        --connect 'qemu:///system' \
+        dumpxml \
+            'Acilamwen' \
+    | xmllint \
+        --xpath '//interface[@type="bridge"]' \
+        -
+
+    <interface type="bridge">
+      <mac address="52:54:00:00:01:01"/>
+      <source bridge="br0"/>
+      <target dev="vnet1"/>
+      <model type="virtio"/>
+      <alias name="net1"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x07" function="0x0"/>
+    </interface>
+    <interface type="bridge">
+      <mac address="52:54:00:00:01:01"/>
+      <source bridge="br0"/>
+      <target dev="vnet2"/>
+      <model type="virtio"/>
+      <alias name="net2"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x08" function="0x0"/>
+    </interface>
+    <interface type="bridge">
+      <mac address="52:54:00:00:01:01"/>
+      <source bridge="br0"/>
+      <target dev="vnet3"/>
+      <model type="virtio"/>
+      <alias name="net3"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x09" function="0x0"/>
+    </interface>
+    <interface type="bridge">
+      <mac address="52:54:00:00:01:01"/>
+      <source bridge="br0"/>
+      <target dev="vnet4"/>
+      <model type="virtio"/>
+      <alias name="net4"/>
+      <address type="pci" domain="0x0000" bus="0x00" slot="0x0a" function="0x0"/>
+    </interface>
+
+```
+
+This misconfiguration probably came about by running the `virsh` command to add the interface to the outside of the virtual machine multiple times without checking what was already there.
+
+If we assume that `vnet1` on the outside is connected to is `ens5` on the inside, then this also explains the 3 additional interfaces on the inside of the virtual machine, `eth2`, `eth3`, and `eth4`, all with the same MAC address.
+```
+#[Stevedore@Acilamwen]
+
+    ifconfig 
+
+        ....
+
+        eth2: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+              ether 52:54:00:00:01:01  txqueuelen 1000  (Ethernet)
+              ....
+
+        eth3: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+              ether 52:54:00:00:01:01  txqueuelen 1000  (Ethernet)
+              ....
+
+        eth4: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+              inet6 fe80::9d1f:d724:decf:eb76  prefixlen 64  scopeid 0x20<link>
+              ether 52:54:00:00:01:01  txqueuelen 1000  (Ethernet)
+              ....
+
+        ....
+
+```
+
+Plus the 3 additional `vnet` interfaces appearing on the host hyper-visor, `vnet2`, `vnet3`, and `vnet4`, again with the same MAC address.
+```
+#[user@trop02]
+
+    /sbin/ifconfig
+
+        ....    
+
+        vnet1   Link encap:Ethernet  HWaddr fe:54:00:00:01:01  
+                inet6 addr: fe80::fc54:ff:fe00:101/64 Scope:Link
+                ....
+
+        vnet2   Link encap:Ethernet  HWaddr fe:54:00:00:01:01  
+                inet6 addr: fe80::fc54:ff:fe00:101/64 Scope:Link
+                ....
+                
+        vnet3   Link encap:Ethernet  HWaddr fe:54:00:00:01:01  
+                inet6 addr: fe80::fc54:ff:fe00:101/64 Scope:Link
+                ....
+
+        vnet4   Link encap:Ethernet  HWaddr fe:54:00:00:01:01  
+                inet6 addr: fe80::fc54:ff:fe00:101/64 Scope:Link
+                ....
+    
+        ....    
+
+```
+
+
+
+
+
+
 #### Docker containers
 
+
+
+
+
 ### _Eterathiel_
+_Eterathiel_ is running the back-end components that make up the Firethorn webservice.
+
+```
+#[user@trop02]
+
+    ssh Eterathiel \
+        '
+        hostname
+        date
+        docker ps
+        '
+
+        Eterathiel
+        Tue 18 Jul 16:12:56 BST 2023
+        CONTAINER ID        IMAGE                           COMMAND                  CREATED             STATUS                PORTS               NAMES
+        a9775b40354e        firethorn/ogsadai:2.1.36        "/bin/sh -c '/var/lo…"   5 days ago          Up 5 days (healthy)   8080/tcp            ft_jarmila.1.4yzmmuh6jfiqvw4tmslylzox8
+        aca731144335        firethorn/firethorn:2.1.36      "/bin/sh -c '/var/lo…"   5 days ago          Up 5 days (healthy)   8080/tcp            ft_gillian.1.14o28ydavjbctxh8sirh1yp1i
+        6216fd3ef158        firethorn/firethorn-py:2.1.36   "python3"                4 weeks ago         Up 4 weeks                                ft_firethorn-py.1.rxfuqi2evdpkeeixz6khdhvin
+        97980c766d5d        firethorn/postgres:2.1.36       "docker-entrypoint.s…"   4 weeks ago         Up 4 weeks            5432/tcp            ft_carolina.1.zx12opk1k05luhlbkza0pa37l
+        a562c255b7de        firethorn/postgres:2.1.36       "docker-entrypoint.s…"   4 weeks ago         Up 4 weeks            5432/tcp            ft_bethany.1.sibtonwiibkdc7v08fpazjrt7
+
+```
+
+
 #### Network interfaces
 #### Docker containers
 
