@@ -131,10 +131,10 @@ The `bridged` network is configured as a forwarding bridge connected to the exte
         </network>
 ```
 
-This configuration means any virtual machines connected to the `bridged` network is effectively connected to the external `br0` bridge interface on the ROE machine room VLAN. This means that the virtual machine can use this interface for outbound access the to external public internet, and, if the virtual machine is given a public IP address within the `129.215.175.0/24` range, then it can also be reached by inbound traffic from the public internet.
+This configuration means any virtual machines connected to the `bridged` network is effectively connected to the external `br0` bridge interface on the ROE internal VLAN. This means that the virtual machines can use this bridge interface for outbound access the to external public internet, and, if a virtual machine is given a public IP address within the `129.215.175.0/24` range, then it can also be reached by inbound traffic from the public internet.
 
 #### Default (NAT) network
-The `default` network is configured as a standard `libvirt` NAT network with slots for 8 virtual machines.
+The `default` network is configured as a standard `libvirt` NAT network with DHCP slots for 8 virtual machines.
 
 ```
 #[user@trop02]
@@ -194,7 +194,7 @@ This pattern makes it easier to identify which physical hyper-visor an IP or MAC
 
 ## Virtual machines
 
-There are 5 virtual machines running on `trop02`. Two of them, _Acilamwen_ and _Eterathiel_, are running services for the TAP services the rest do not have any active containers.
+There are 5 virtual machines running on `trop02`. Two of them, _Acilamwen_ and _Eterathiel_, are running services for the TAP services; the rest do not have any active containers.
 
 ```
 #[user@trop02]
@@ -461,16 +461,42 @@ Plus the 3 additional `vnet` interfaces appearing on the host hyper-visor, `vnet
 
 ```
 
-
-
-
-
-
 #### Docker containers
 
+_Acilamwen_ is running a single Docker container, containing an instance of Apache running on Fedora .
 
+```
+#[user@trop02]
 
+    ssh Acilamwen \
+        '
+        hostname
+        date
+        docker ps
+        '
 
+        Acilamwen
+        Tue 18 Jul 16:11:48 BST 2023
+        CONTAINER ID        IMAGE                     COMMAND                  CREATED             STATUS              PORTS                NAMES
+        9683ea05bb04        firethorn/apache:latest   "/usr/local/bin/http…"   2 years ago         Up 4 weeks          0.0.0.0:80->80/tcp   apache
+
+```
+
+The dockerfile for creating the Apache proxy container is in the Firethorn source code. See [dockerfile](https://github.com/wfau/firethorn/blob/main/docker/apache/Dockerfile).
+
+The base OS inside the container is the same vintage as the virtual machine images, Fedora 28, last updated when the containers were built in 2019. 
+
+```
+#[Stevedore@Acilamwen]
+
+    docker exec \
+        -it \
+        apache \
+            cat /etc/redhat-release
+
+        Fedora release 28 (Twenty Eight)
+
+```
 
 ### _Eterathiel_
 _Eterathiel_ is running the back-end components that make up the Firethorn webservice.
@@ -496,9 +522,12 @@ _Eterathiel_ is running the back-end components that make up the Firethorn webse
 
 ```
 
-
 #### Network interfaces
+
+Network interfaces on _Eterathiel_ ....
+
 #### Docker containers
 
+Docker containers on _Eterathiel_ ....
 
 
